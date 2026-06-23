@@ -54,10 +54,10 @@ rj['date'] = pd.to_datetime(rj['date'], format="%Y-%m-%d")
 
 """## Agrupamos os dados por meses"""
 
-mg = mg.set_index('date').groupby(pd.Grouper(freq='M')).sum()
-sp = sp.set_index('date').groupby(pd.Grouper(freq='M')).sum()
-rs = rs.set_index('date').groupby(pd.Grouper(freq='M')).sum()
-rj = rj.set_index('date').groupby(pd.Grouper(freq='M')).sum()
+mg = mg.set_index('date').groupby(pd.Grouper(freq='ME')).sum(numeric_only=True)
+sp = sp.set_index('date').groupby(pd.Grouper(freq='ME')).sum(numeric_only=True)
+rs = rs.set_index('date').groupby(pd.Grouper(freq='ME')).sum(numeric_only=True)
+rj = rj.set_index('date').groupby(pd.Grouper(freq='ME')).sum(numeric_only=True)
 
 sp['is_last'].nunique()
 
@@ -70,7 +70,7 @@ import seaborn as sns
 
 sp['last_available_death_rate'].isnull().sum()
 mediana = sp['last_available_death_rate'].mean()
-sp['last_available_death_rate'].fillna(mediana, inplace=True)
+sp['last_available_death_rate'] = sp['last_available_death_rate'].fillna(mediana)
 
 sns.boxplot(sp['new_deaths'])
 
@@ -229,7 +229,7 @@ plt.show()
 
 sp.drop(['city_ibge_code', 'epidemiological_week', 'estimated_population_2019', 'last_available_confirmed_per_100k_inhabitants'], axis=1).describe()
 
-estados = dt.groupby('state').sum()
+estados = dt.groupby('state').sum(numeric_only=True)
 states_sorted = estados.sort_values(by=["new_confirmed"])
 states_sorted.head()
 
@@ -408,7 +408,7 @@ cities = cities.dropna(how='all', axis=1)
 
 import seaborn as sns
 plt.figure(figsize= (6, 6))
-sns.heatmap(file.corr())
+sns.heatmap(file.corr(numeric_only=True))
 plt.show(sns)
 
 """## Outliers
@@ -439,7 +439,7 @@ plt.show(True)
 size = 3
 cities[
     cities['new_deaths'] > 1
-].groupby(['state']).sum()['new_deaths'].nlargest(10).plot(
+].groupby(['state']).sum(numeric_only=True)['new_deaths'].nlargest(10).plot(
     title="Top 10 estados com maior número de mortes por covid-19 (mar/2020 à ago/2021)",
     kind='bar',
     figsize=(6 * size, 2 * size)
@@ -514,7 +514,7 @@ cities['month'] = cities['date'].dt.month
 cities['year_month'] = pd.to_datetime(cities[['year', 'month']].assign(DAY=1), format='%Y%m%d', errors='coerce')
 
 z = cities.loc[cities['new_deaths'] > 1]
-sub_group = z.groupby(by=['year_month', 'state'], axis=0, as_index=False)
+sub_group = z.groupby(by=['year_month', 'state'], as_index=False)
 sub_group.new_deaths.agg(['mean', 'sum']).plot(figsize=(3*7, 2*7))
 
 # ipywidgets é instalado via requirements.txt (pip install -r requirements.txt).
@@ -539,10 +539,10 @@ per_month4 = cities.loc[cities['city'] == cidades[3]]
 months4 = [month for month, df in per_month4.groupby('month')]
 
 fig, ax = plt.subplots()
-ax.plot(months, per_month.groupby('month').sum()['new_deaths'], label=cidades[0])
-ax.plot(months2, per_month2.groupby('month').sum()['new_deaths'], label=cidades[1])
-ax.plot(months3, per_month3.groupby('month').sum()['new_deaths'], label=cidades[2])
-ax.plot(months4, per_month4.groupby('month').sum()['new_deaths'], label=cidades[3])
+ax.plot(months, per_month.groupby('month').sum(numeric_only=True)['new_deaths'], label=cidades[0])
+ax.plot(months2, per_month2.groupby('month').sum(numeric_only=True)['new_deaths'], label=cidades[1])
+ax.plot(months3, per_month3.groupby('month').sum(numeric_only=True)['new_deaths'], label=cidades[2])
+ax.plot(months4, per_month4.groupby('month').sum(numeric_only=True)['new_deaths'], label=cidades[3])
 ax.set_xlabel('Mês')
 ax.set_ylabel('Número de casos')
 ax.set_title(f"Casos de covid")
@@ -590,7 +590,7 @@ def dropdown_year_eventhandler(change):
 
     porto = d_2020.loc[d_2020['city'] == change.new.split(' - ')[0]]
     months = [month for month, df in porto.groupby('month')]
-    porto = porto.groupby('month').sum()
+    porto = porto.groupby('month').sum(numeric_only=True)
 
     fig, ax = plt.subplots()
     plt.xticks(months)
@@ -631,7 +631,7 @@ cities[
 (cities[
     cities['state'] == 'RS'
 ]
- .groupby(by=['year_month'], axis=0, as_index=False)
+ .groupby(by=['year_month'], as_index=False)
  .new_deaths
  .sum()
  .plot
@@ -652,18 +652,18 @@ states['year'] = states['date'].dt.year
 states['month'] = states['date'].dt.month
 states['year_month'] = pd.to_datetime(states[['year', 'month']].assign(DAY=1), format='%Y%m%d', errors='coerce')
 
-(states.groupby(by=['state'], axis=0, as_index=False)
+(states.groupby(by=['state'], as_index=False)
  .new_deaths
  .sum()
  .sort_values(by="new_deaths")
  .plot
  .bar(x="state", y="new_deaths", figsize=(22,8)))
 
-sub_group = states.groupby(by=['state'], axis=0, as_index=False)
+sub_group = states.groupby(by=['state'], as_index=False)
 sub_group.new_deaths.agg(['mean', 'sum']).plot(y=['sum', 'mean'], kind='bar', figsize=(16, 8), grid=True)
 
 # correlação de população com número de casos e número de mortes
-sub_group = states.groupby(by=['state']).sum()
+sub_group = states.groupby(by=['state']).sum(numeric_only=True)
 sub_group.plot(
     y=['new_deaths', 'new_confirmed', 'estimated_population'],
     kind='bar',

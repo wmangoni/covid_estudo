@@ -156,12 +156,12 @@ Isso remove ~80 linhas repetidas e mostra capacidade de abstração.
 
 ## 8. Checklist rápido
 
-- [ ] Remover dependência de Colab/Drive; ler dado local ou via URL
-- [ ] `README.md` com contexto, perguntas, descobertas e gráficos
-- [ ] `requirements.txt` + `.gitignore` + estrutura de pastas
+- [x] Remover dependência de Colab/Drive; ler dado local ou via URL
+- [x] `README.md` com contexto, perguntas, descobertas e gráficos
+- [x] `requirements.txt` + `.gitignore` + estrutura de pastas
 - [ ] Renomear variáveis reaproveitadas (diário vs mensal, cidades vs estados)
-- [ ] Parametrizar funções de plot duplicadas
-- [ ] `numeric_only=True`/seleção de colunas nos `groupby().sum()`
+- [x] Parametrizar funções de plot duplicadas
+- [x] `numeric_only=True`/seleção de colunas nos `groupby().sum()` (+ `freq='ME'`, sem `axis=0`)
 - [ ] Conclusão escrita ao fim de cada seção de gráfico
 - [ ] Separar/remover células de TensorFlow e código morto
 - [ ] (Opcional) Plotly/Streamlit + métricas per capita e médias móveis
