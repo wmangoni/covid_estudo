@@ -9,17 +9,16 @@ Original file is located at
 ## Importação de bibliotecas
 """
 
-#!pip install -U -q PyDrive
+# Execução local — dados lidos de data/raw (ver README).
+# Originalmente este notebook rodava no Google Colab montando o Google Drive.
 import os
-from pydrive.auth import GoogleAuth
-from pydrive.drive import GoogleDrive
-from google.colab import auth
-from oauth2client.client import GoogleCredentials
+from pathlib import Path
 
-auth.authenticate_user()
-gauth = GoogleAuth()
-gauth.credentials = GoogleCredentials.get_application_default()
-drive = GoogleDrive(gauth)
+# Diretórios do projeto (o notebook roda a partir de notebooks/)
+DATA_DIR = Path("../data")
+FIG_DIR = Path("../reports/figures")
+(DATA_DIR / "processed").mkdir(parents=True, exist_ok=True)
+FIG_DIR.mkdir(parents=True, exist_ok=True)
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -27,8 +26,8 @@ import pandas as pd
 
 """## Leitura dos dados"""
 
-#This file was download from https://brasil.io/dataset/covid19/caso/
-file = pd.read_csv('/content/drive/MyDrive/caso_full.csv')
+# Baixe o dataset em https://brasil.io/dataset/covid19/caso/ e salve em data/raw/caso_full.csv
+file = pd.read_csv(DATA_DIR / "raw" / "caso_full.csv")
 dt = pd.DataFrame(file)
 
 pd.options.display.float_format = '{:.2f}'.format
@@ -62,10 +61,10 @@ rj = rj.set_index('date').groupby(pd.Grouper(freq='M')).sum()
 
 sp['is_last'].nunique()
 
-mg.to_csv('/content/drive/MyDrive/casos_covid_mg.csv')
-sp.to_csv('/content/drive/MyDrive/casos_covid_sp.csv')
-rs.to_csv('/content/drive/MyDrive/casos_covid_rs.csv')
-rj.to_csv('/content/drive/MyDrive/casos_covid_rj.csv')
+mg.to_csv(DATA_DIR / "processed" / "casos_covid_mg.csv")
+sp.to_csv(DATA_DIR / "processed" / "casos_covid_sp.csv")
+rs.to_csv(DATA_DIR / "processed" / "casos_covid_rs.csv")
+rj.to_csv(DATA_DIR / "processed" / "casos_covid_rj.csv")
 
 import seaborn as sns
 
@@ -540,8 +539,8 @@ z = cities.loc[cities['new_deaths'] > 1]
 sub_group = z.groupby(by=['year_month', 'state'], axis=0, as_index=False)
 sub_group.new_deaths.agg(['mean', 'sum']).plot(figsize=(3*7, 2*7))
 
-!pip install -U -q ipywidgets
-!jupyter nbextension enable --py widgetsnbextension
+# ipywidgets é instalado via requirements.txt (pip install -r requirements.txt).
+# No Colab era necessário: !pip install -U -q ipywidgets e habilitar a nbextension.
 
 import ipywidgets as widgets
 
@@ -644,8 +643,8 @@ cities[
 axs.set_ylabel("Semana")
 axs.set_xlabel("Casos confirmados")
 
-#Salva a figura no google drive
-fig.savefig("sample_data/grafico_comodos.png")
+#Salva a figura em reports/figures
+fig.savefig(FIG_DIR / "rs_casos_confirmados.png")
 
 cities[
     cities['state'] == 'RJ'

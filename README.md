@@ -70,14 +70,14 @@ pip install -r requirements.txt
 
 # 3. Baixar o dado do brasil.io e salvar em data/raw/caso_full.csv
 
-# 4. Abrir o notebook
+# 4. Abrir o notebook (execute a partir de notebooks/ para os caminhos relativos funcionarem)
 jupyter notebook notebooks/covid_teste.ipynb
 ```
 
-> **Nota:** o notebook foi escrito originalmente no Google Colab e ainda contém um bloco
-> de autenticação do Google Drive e caminhos `/content/drive/...`. Para rodar localmente,
-> ajuste a célula de leitura para `pd.read_csv("../data/raw/caso_full.csv")`. A migração
-> completa para execução local está descrita em [`MELHORIAS.md`](MELHORIAS.md).
+> **Nota:** o notebook foi originalmente escrito no Google Colab e já foi **desacoplado**
+> para rodar localmente — sem autenticação do Google Drive. A primeira célula define
+> `DATA_DIR = Path("../data")`, lê de `data/raw/caso_full.csv`, grava os agregados em
+> `data/processed/` e salva gráficos em `reports/figures/`.
 
 ---
 
@@ -110,7 +110,7 @@ A análise gera, entre outros:
 
 Resumo (detalhes em [`MELHORIAS.md`](MELHORIAS.md)):
 
-- [ ] Desacoplar do Colab/Drive (leitura local)
+- [x] Desacoplar do Colab/Drive (leitura local de `data/raw`)
 - [ ] Adicionar conclusões escritas a cada seção de gráfico
 - [ ] Parametrizar funções de plot duplicadas
 - [ ] Métricas per capita e médias móveis de 7 dias

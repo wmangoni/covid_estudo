@@ -5,11 +5,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What this is
 
 An exploratory data-analysis project on Brazilian COVID-19 data, originally written
-as a **Google Colab notebook**. Two files hold the same content, both under `notebooks/`:
+as a **Google Colab notebook** and since decoupled to run locally. Two files hold the
+same content, both under `notebooks/`:
 
 - `notebooks/covid_teste.ipynb` — the source notebook (the artifact users actually run).
-- `notebooks/covid_teste.py` — the Colab auto-export of the notebook. Edit the notebook;
-  the `.py` is generated and exists mainly for diffing/reading. Keep them in sync.
+- `notebooks/covid_teste.py` — a plain-text mirror of the notebook, for diffing/reading.
+  Edit the notebook, then mirror the change into the `.py`. Keep them in sync.
 
 The repo has a portfolio-oriented layout (`data/`, `notebooks/`, `src/`, `reports/`,
 `requirements.txt`), but the analysis itself is still a single linear notebook, not a
@@ -18,18 +19,18 @@ improvement roadmap.
 
 ## Running
 
-The code is written for the Colab runtime and is **not runnable as-is locally**:
+The notebook now runs **locally** (the Colab auth/PyDrive block and shell magics were
+removed). Setup:
 
-- It calls `google.colab.auth`, PyDrive, and `GoogleCredentials` to mount Google Drive,
-  and reads/writes absolute Drive paths like `/content/drive/MyDrive/caso_full.csv`
-  (locally the file belongs in `data/raw/caso_full.csv`, ignored by git).
-- It uses Colab/Jupyter notebook magics (`!pip install ...`, `!jupyter nbextension ...`)
-  and `ipywidgets` interactive output.
+- `pip install -r requirements.txt`
+- Download `caso_full.csv` from brasil.io into `data/raw/` (git-ignored).
+- Run from `notebooks/` so the relative paths resolve: the first cell defines
+  `DATA_DIR = Path("../data")` and `FIG_DIR = Path("../reports/figures")`, creating the
+  `processed/` and `figures/` dirs. Input is read from `data/raw/caso_full.csv`, monthly
+  aggregates are written to `data/processed/`, and exported charts go to `reports/figures/`.
 
-To run locally you must: remove the `google.colab`/PyDrive auth block, replace the
-hard-coded Drive paths with local file paths, and convert the `!`-prefixed shell magics.
-Dependencies (install manually): `pandas`, `numpy`, `matplotlib`, `seaborn`,
-`ipywidgets`, `tensorflow`/`keras`.
+The trailing TensorFlow/Keras cells are optional experiments; `tensorflow` is commented
+out in `requirements.txt` — uncomment it to run them.
 
 ## Data
 
