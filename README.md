@@ -93,16 +93,22 @@ jupyter notebook notebooks/covid_teste.ipynb
 
 ## 📈 Principais visualizações
 
-A análise gera, entre outros:
+Gráficos gerados pelo notebook (exportados para `reports/figures/`):
 
-- Séries temporais mensais de casos e mortes por estado (MG, SP, RS, RJ)
-- Comparação casos confirmados × vacinas aplicadas em SP
-- Ranking de casos e mortes por estado
-- Boxplots de outliers de mortes por estado
-- Mapa de correlação entre variáveis numéricas
-- Evolução de óbitos nas capitais
+### Comparativo por estado — MG, SP, RS, RJ
+![Painel por estado](reports/figures/painel_estados.png)
 
-> _Em breve: prints dos principais gráficos em `reports/figures/` embutidos aqui._
+### Casos confirmados por mês
+![Casos confirmados por estado](reports/figures/casos_confirmados_por_mes.png)
+
+### Mortes confirmadas por mês
+![Mortes confirmadas por estado](reports/figures/mortes_confirmadas_por_mes.png)
+
+### Casos acumulados por mês
+![Casos acumulados por estado](reports/figures/casos_acumulados_por_mes.png)
+
+A análise produz ainda: comparação casos × vacinas em SP, ranking de casos/mortes por
+estado, boxplots de outliers, mapa de correlação e evolução de óbitos nas capitais.
 
 ---
 
@@ -112,6 +118,6 @@ Resumo (detalhes em [`MELHORIAS.md`](MELHORIAS.md)):
 
 - [x] Desacoplar do Colab/Drive (leitura local de `data/raw`)
 - [ ] Adicionar conclusões escritas a cada seção de gráfico
-- [ ] Parametrizar funções de plot duplicadas
+- [x] Parametrizar funções de plot duplicadas (`plot_series_estados` / `plot_painel_estados`)
 - [ ] Métricas per capita e médias móveis de 7 dias
 - [ ] (Opcional) Dashboard interativo em Plotly/Streamlit

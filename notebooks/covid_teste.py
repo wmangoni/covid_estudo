@@ -80,98 +80,76 @@ sns.boxplot(sp['new_confirmed'])
 
 """## Começamos a plotar os primeiros gráficos"""
 
-def casos_confirmados_por_mes(df, state_name, color):
-  plt.figure(figsize= (8, 6))
-  plt.ticklabel_format(useOffset=False)
-  plt.plot(df[0].index, df[0]['new_confirmed'], color[0])
-  plt.plot(df[1].index, df[1]['new_confirmed'], color[1])
-  plt.plot(df[2].index, df[2]['new_confirmed'], color[2])
-  plt.plot(df[3].index, df[3]['new_confirmed'], color[3])
-  plt.title("Casos confirmados em " + state_name)
-  # xtikcs
-  plt.xticks(rotation=45)
-  # ytikcs
-  locs,labels = plt.yticks()
-  plt.yticks(locs, map(lambda x: f'{x:,}', locs))
-  plt.grid(True)
-  plt.show()
+# Configuração dos estados comparados: (sigla, cor)
+ESTADOS_PLOT = [("MG", "r"), ("SP", "b"), ("RS", "g"), ("RJ", "y")]
 
-def mortes_confirmadas_por_mes(df, state_name, color):
-  plt.figure(figsize= (8, 6))
-  plt.ticklabel_format(useOffset=False)
-  plt.plot(df[0].index, df[0]['new_deaths'], color[0])
-  plt.plot(df[1].index, df[1]['new_deaths'], color[1])
-  plt.plot(df[2].index, df[2]['new_deaths'], color[2])
-  plt.plot(df[3].index, df[3]['new_deaths'], color[3])
-  plt.title("Mortes confirmados em " + state_name)
-  # xtikcs
-  plt.xticks(rotation=45)
-  # ytikcs
-  locs,labels = plt.yticks()
-  plt.yticks(locs, map(lambda x: f'{x/1000:,} mil', locs))
-  plt.grid(True)
-  plt.show()
 
-def mortes_acumuladas_por_mes(df, state_name, color):
-  plt.figure(figsize= (8, 6))
-  plt.ticklabel_format(useOffset=False)
-  plt.plot(df[0].index, df[0]['last_available_confirmed'], color[0])
-  plt.plot(df[1].index, df[1]['last_available_confirmed'], color[1])
-  plt.plot(df[2].index, df[2]['last_available_confirmed'], color[2])
-  plt.plot(df[3].index, df[3]['last_available_confirmed'], color[3])
-  plt.title("Mortes acumuladas em " + state_name)
-  # xtikcs
-  plt.xticks(rotation=45)
-  # ytikcs
-  locs,labels = plt.yticks()
-  plt.yticks(locs, map(lambda x: f'{x/1000000:,} Mi', locs))
-  plt.grid(True)
-  plt.show()
+def plot_series_estados(dfs, coluna, titulo, estados=ESTADOS_PLOT,
+                        formato_y=None, arquivo=None):
+    """Plota uma série temporal (coluna) para vários estados no mesmo eixo.
 
-def plotAll(df, state_name, color):
-  fig, (ax1, ax2, ax3) = plt.subplots(1, 3)
-  fig.suptitle(state_name)
-  # xlabel = pd.date_range(sp.index.min(),sp.index.max(),freq='M')
-  # xlabel_2 = [f'{d.year} - {d.month}' for d in xlabel]
+    dfs       : lista de DataFrames mensais, na mesma ordem de `estados`.
+    coluna    : coluna a plotar (ex.: 'new_confirmed').
+    titulo    : título do gráfico.
+    estados   : lista de (sigla, cor) usada na legenda.
+    formato_y : função opcional para formatar os rótulos do eixo y.
+    arquivo   : se informado, salva o PNG em reports/figures/<arquivo>.
+    """
+    plt.figure(figsize=(8, 6))
+    plt.ticklabel_format(useOffset=False)
+    for df, (sigla, cor) in zip(dfs, estados):
+        plt.plot(df.index, df[coluna], cor, label=sigla)
+    plt.title(titulo)
+    plt.xticks(rotation=45)
+    if formato_y is not None:
+        locs, _ = plt.yticks()
+        plt.yticks(locs, [formato_y(x) for x in locs])
+    plt.grid(True)
+    plt.legend()
+    plt.tight_layout()
+    if arquivo:
+        plt.savefig(FIG_DIR / arquivo, dpi=120, bbox_inches="tight")
+    plt.show()
 
-  ax1.plot(df[0].index, df[0]['new_confirmed'], color[0])
-  ax1.plot(df[1].index, df[1]['new_confirmed'], color[1])
-  ax1.plot(df[2].index, df[2]['new_confirmed'], color[2])
-  ax1.plot(df[3].index, df[3]['new_confirmed'], color[3])
-  ax1.set_title("Casos confirmados")
-  ax1.set_yticklabels(f'{x:,}' for x in range(0, 8000000, 1000000))
-  ax1.tick_params(axis='x', labelrotation=45)
 
-  ax2.plot(df[0].index, df[0]['new_deaths'], color[0])
-  ax2.plot(df[1].index, df[1]['new_deaths'], color[1])
-  ax2.plot(df[2].index, df[2]['new_deaths'], color[2])
-  ax2.plot(df[3].index, df[3]['new_deaths'], color[3])
-  ax2.tick_params(labelrotation=45)
-  ax2.set_yticklabels(f'{x:,}' for x in range(0, 1000000, 100000))
-  ax2.tick_params(axis='x', labelrotation=45)
+def plot_painel_estados(dfs, titulo, estados=ESTADOS_PLOT, arquivo=None):
+    """Painel 1x3 por estado: casos novos, mortes novas e casos acumulados."""
+    paineis = [
+        ("new_confirmed", "Casos confirmados"),
+        ("new_deaths", "Mortes confirmadas"),
+        ("last_available_confirmed", "Casos acumulados"),
+    ]
+    fig, axes = plt.subplots(1, 3, figsize=(26, 8))
+    fig.suptitle(titulo)
+    for ax, (coluna, subtitulo) in zip(axes, paineis):
+        for df, (sigla, cor) in zip(dfs, estados):
+            ax.plot(df.index, df[coluna], cor, label=sigla)
+        ax.set_title(subtitulo)
+        ax.tick_params(axis="x", labelrotation=45)
+        ax.grid(True)
+        ax.legend()
+    if arquivo:
+        fig.savefig(FIG_DIR / arquivo, dpi=120, bbox_inches="tight")
+    plt.show()
 
-  ax3.plot(df[0].index, df[0]['last_available_confirmed'], color[0])
-  ax3.plot(df[1].index, df[1]['last_available_confirmed'], color[1])
-  ax3.plot(df[2].index, df[2]['last_available_confirmed'], color[2])
-  ax3.plot(df[3].index, df[3]['last_available_confirmed'], color[3])
-  ax3.set_title("Casos acumulados")
-  ax3.set_yticklabels(f'{x:,}' for x in range(0, 8000000, 1000000))
-  ax3.tick_params(axis='x', labelrotation=45)
-
-  fig.set_figwidth(26)
-  fig.set_figheight(8)
-
-  plt.show()
-
-plotAll([mg, sp, rs, rj], "MG (vermelho), SP (azul), RS (verde), RJ (amarelo)", ["r", "b", "g", "y"])
+plot_painel_estados([mg, sp, rs, rj], "Comparativo por estado: MG, SP, RS, RJ",
+                    arquivo="painel_estados.png")
 
 print([f'{x:,}' for x in range(0, 8000000, 800000)])
 print([f'{x/1000:,} mil' for x in range(0, 1000000, 100000)])
 print([f'{x/1000000:,} Mi' for x in range(0, 8000000, 900000)])
 
-casos_confirmados_por_mes([mg, sp, rs, rj], "MG (vermelho), SP (azul), RS (verde), RJ (amarelo)", ["r", "b", "g", "y"])
-mortes_confirmadas_por_mes([mg, sp, rs, rj], "MG (vermelho), SP (azul), RS (verde), RJ (amarelo)", ["r", "b", "g", "y"])
-mortes_acumuladas_por_mes([mg, sp, rs, rj], "MG (vermelho), SP (azul), RS (verde), RJ (amarelo)", ["r", "b", "g", "y"])
+estados_dfs = [mg, sp, rs, rj]
+
+plot_series_estados(estados_dfs, "new_confirmed", "Casos confirmados por estado",
+                    formato_y=lambda x: f"{x:,.0f}",
+                    arquivo="casos_confirmados_por_mes.png")
+plot_series_estados(estados_dfs, "new_deaths", "Mortes confirmadas por estado",
+                    formato_y=lambda x: f"{x/1000:,.0f} mil",
+                    arquivo="mortes_confirmadas_por_mes.png")
+plot_series_estados(estados_dfs, "last_available_confirmed", "Casos acumulados por estado",
+                    formato_y=lambda x: f"{x/1e6:,.1f} Mi",
+                    arquivo="casos_acumulados_por_mes.png")
 
 """### Comparação de número de casos X número de vacinas aplicadas"""
 
