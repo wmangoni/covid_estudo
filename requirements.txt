@@ -1,0 +1,17 @@
+# Análise exploratória COVID-19 — dependências
+# Instale com: pip install -r requirements.txt
+
+# Núcleo de dados e visualização
+pandas>=2.0
+numpy>=1.24
+matplotlib>=3.7
+seaborn>=0.13
+
+# Ambiente de notebook
+jupyter>=1.0
+ipykernel>=6.0
+ipywidgets>=8.0       # usado na seção interativa (dropdown de cidades)
+
+# Opcional — apenas para as células de experimentos de ML ao final do notebook.
+# Descomente se for executá-las.
+# tensorflow>=2.15
