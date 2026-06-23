@@ -135,10 +135,6 @@ def plot_painel_estados(dfs, titulo, estados=ESTADOS_PLOT, arquivo=None):
 plot_painel_estados([mg, sp, rs, rj], "Comparativo por estado: MG, SP, RS, RJ",
                     arquivo="painel_estados.png")
 
-print([f'{x:,}' for x in range(0, 8000000, 800000)])
-print([f'{x/1000:,} mil' for x in range(0, 1000000, 100000)])
-print([f'{x/1000000:,} Mi' for x in range(0, 8000000, 900000)])
-
 estados_dfs = [mg, sp, rs, rj]
 
 plot_series_estados(estados_dfs, "new_confirmed", "Casos confirmados por estado",
@@ -224,8 +220,6 @@ ax2.set_yticklabels([f'{x:,}' for x in ax2_yticks])
 fig.set_figwidth(3 * size)
 fig.set_figheight(2 * size)
 plt.show()
-
-[x for x in range(0, aplicacao_primeira_vacina_sp['nr_vacinas'].max(), int(aplicacao_primeira_vacina_sp['nr_vacinas'].max() / 10))]
 
 sp.drop(['city_ibge_code', 'epidemiological_week', 'estimated_population_2019', 'last_available_confirmed_per_100k_inhabitants'], axis=1).describe()
 
@@ -319,17 +313,6 @@ plt.bar(tb['Porto Alegre'], tb['Informação'])
 
 porto_alegre = dt.loc[dt['city'] == 'Porto Alegre']
 porto_alegre.drop(['city_ibge_code',	'epidemiological_week',	'estimated_population',	'estimated_population_2019',	'last_available_confirmed',	'last_available_confirmed_per_100k_inhabitants'], axis=1).describe()
-
-dt.loc[1500:1550:1, ["city", "new_confirmed", "new_deaths", "last_available_confirmed", "last_available_death_rate", "is_repeated", "is_last", "order_for_place"]]
-
-#Para ver a quantidade de rows e quantidade de columns respectivamente usasse o comando SHAPE
-dt.shape
-
-#Verifica se temos uma coluna com valores únicos para virar indice
-#dt['city_ibge_code'].is_unique
-
-#Se tivesse podemos fazer
-#df = df.set_index('city_ibge_code')
 
 #Filtra apenas registros de cidades
 cities = dt.loc[dt['place_type'] == 'city']
@@ -458,29 +441,6 @@ plot_simples(cities, 'Rio de Janeiro', 'r', 6)
 plot_simples(cities, 'Recife', 'r', 6)
 
 plot_chart('Porto Alegre', 202052, 202054, 7)
-
-cities.loc[1:100000:100]
-
-mu, sigma = 100, 15
-x = mu + sigma * np.random.randn(10000)
-
-# the histogram of the data
-n, bins, patches = plt.hist(x, 50, density=1, facecolor='g', alpha=0.75)
-
-
-plt.xlabel('Smarts')
-plt.ylabel('Probability')
-plt.title('Histogram of IQ')
-plt.text(60, .025, r'$\mu=100,\ \sigma=15$')
-plt.axis([40, 160, 0, 0.03])
-plt.grid(True)
-plt.show()
-
-x
-
-#Aqui podemos pedir para exibir apenas 4 digitos da data
-#extr = dt['date'].str.extract(r'^(\d{4})', expand=False)
-#extr.head()
 
 cities["estimated_population"].mean()
 
@@ -692,69 +652,3 @@ ax.grid(True)
 fig.set_figwidth(20)
 fig.set_figheight(4)
 ax.legend()
-
-def add(a: int, b: int) -> int:
-  """add return sum of two int numbers, a + b"""
-  return a + b
-
-def total(sx: list) -> float:
-  return sum(sx)
-
-total([1.1, 2.4])
-
-#pip install keras -U
-
-from tensorflow import *
-import numpy as np
-import matplotlib.pyplot as plt
-
-'''
-Problem:
-Y = 2 * X - 1
-'''
-# cria o modelo sequencial com 1 camada (1 neurônio) e 1 dado de entrada
-model = keras.Sequential([keras.layers.Dense(units=1, input_shape=[1])]) #Dense representa uma camada de neurônios conectados
-model.compile(optimizer='sgd', loss='mean_squared_error') #define a forma como vai ser calculado o erro (médio quadrático)
-
-# inicializa os dados de entrada como dois arrays
-xs = np.array([-1.0, 0.0, 1.0, 2.0, 3.0, 4.0], dtype=float)
-ys = np.array([-3.0, -1.0, 1.0, 3.0, 5.0, 7.0], dtype=float)
-
-# define o modelo (exemplos e épocas) para o treinamento
-model.fit(xs, ys, epochs=500)
-
-# faz a predição do modelo para o valor de entrada 10
-print(model.predict([10.0]))
-
-print(model.predict([20.0]))
-print(model.predict([12.2]))
-print(model.predict([999.9]))
-
-'''
-x * 50 + 50
-'''
-model = keras.Sequential([keras.layers.Dense(units=1, input_shape=[1])])
-model.compile(optimizer='sgd', loss='mean_squared_error')
-xs = np.array([1, 2, 3, 4, 5], dtype=int)
-ys = np.array([100, 150, 200, 250, 300], dtype=int)
-model.fit(xs, ys, epochs=500)
-
-print(model.predict([6]))
-print(model.predict([7]))
-print(model.predict([15]))
-
-arr = [1,2,3,4,5,6,7,8,9,10,11,12]
-arr2 = [1,2,3,4,5,6,7,8,9,10,11,12]
-x = [i*j for i, j in zip(arr, arr2)]
-for a,b in zip(arr,x):
-  print(a,b)
-
-model = keras.Sequential([keras.layers.Dense(units=1, input_shape=[1])])
-model.compile(optimizer='sgd', loss=keras.losses.MeanAbsoluteError())
-xs = np.array([1,2,3,4,5,6,7,8,9,10], dtype=int)
-ys = np.array([1, 4, 9, 16, 25, 36, 49, 64, 81, 100], dtype=int)
-model.fit(xs, ys, epochs=1000, use_multiprocessing=True)
-
-print(model.predict([10]))
-print(model.predict([11]))
-print(model.predict([15]))

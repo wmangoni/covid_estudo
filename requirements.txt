@@ -12,6 +12,6 @@ jupyter>=1.0
 ipykernel>=6.0
 ipywidgets>=8.0       # usado na seção interativa (dropdown de cidades)
 
-# Opcional — apenas para as células de experimentos de ML ao final do notebook.
-# Descomente se for executá-las.
+# Opcional — apenas para o notebook notebooks/experimentos_ml.ipynb (experimentos de ML).
+# Descomente se for executá-lo.
 # tensorflow>=2.15

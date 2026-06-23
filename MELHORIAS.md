@@ -163,5 +163,5 @@ Isso remove ~80 linhas repetidas e mostra capacidade de abstração.
 - [x] Parametrizar funções de plot duplicadas
 - [x] `numeric_only=True`/seleção de colunas nos `groupby().sum()` (+ `freq='ME'`, sem `axis=0`)
 - [ ] Conclusão escrita ao fim de cada seção de gráfico
-- [ ] Separar/remover células de TensorFlow e código morto
+- [x] Separar/remover células de TensorFlow e código morto (movidas para `experimentos_ml.ipynb`)
 - [ ] (Opcional) Plotly/Streamlit + métricas per capita e médias móveis

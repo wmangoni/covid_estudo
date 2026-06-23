@@ -12,6 +12,10 @@ same content, both under `notebooks/`:
 - `notebooks/covid_teste.py` — a plain-text mirror of the notebook, for diffing/reading.
   Edit the notebook, then mirror the change into the `.py`. Keep them in sync.
 
+A second, self-contained notebook `notebooks/experimentos_ml.ipynb` (mirrored by
+`experimentos_ml.py`) holds the unrelated TensorFlow/Keras toy experiments that used to
+trail the main notebook.
+
 The repo has a portfolio-oriented layout (`data/`, `notebooks/`, `src/`, `reports/`,
 `requirements.txt`), but the analysis itself is still a single linear notebook, not a
 package or application. See `README.md` for the project pitch and `MELHORIAS.md` for the
@@ -29,8 +33,8 @@ removed). Setup:
   `processed/` and `figures/` dirs. Input is read from `data/raw/caso_full.csv`, monthly
   aggregates are written to `data/processed/`, and exported charts go to `reports/figures/`.
 
-The trailing TensorFlow/Keras cells are optional experiments; `tensorflow` is commented
-out in `requirements.txt` — uncomment it to run them.
+The TensorFlow/Keras experiments now live in `notebooks/experimentos_ml.ipynb`; `tensorflow`
+is commented out in `requirements.txt` — uncomment it to run them.
 
 ## Data
 
@@ -45,13 +49,15 @@ e.g. `202011`), `new_confirmed`, `new_deaths`, `last_available_confirmed`,
 The script runs as one sequence and mutates a handful of module-level DataFrames in place —
 order matters, and later cells depend on variables defined earlier:
 
-1. Auth + read CSV into `dt` (the full dataset).
+1. Read CSV from `data/raw/caso_full.csv` into `dt` (the full dataset).
 2. Per-state slices (`mg`, `sp`, `rs`, `rj`) filtered from `dt`, dates parsed, then
-   **reassigned** to monthly aggregates via `set_index('date').groupby(pd.Grouper(freq='M')).sum()`.
+   **reassigned** to monthly aggregates via
+   `set_index('date').groupby(pd.Grouper(freq='ME')).sum(numeric_only=True)`.
    After this point `mg`/`sp`/etc. are monthly summaries, not raw rows.
-3. Plotting helpers that take a 4-element list of state DataFrames + a parallel color list:
-   `casos_confirmados_por_mes`, `mortes_confirmadas_por_mes`, `mortes_acumuladas_por_mes`,
-   `plotAll`. Convention throughout: MG=red, SP=blue, RS=green, RJ=yellow.
+3. Two parametrized plot helpers driven by `ESTADOS_PLOT` (`[(sigla, cor), ...]`):
+   `plot_series_estados(dfs, coluna, titulo, ..., arquivo=)` and
+   `plot_painel_estados(dfs, titulo, ..., arquivo=)`. Both take an `arquivo=` to export a
+   PNG to `reports/figures/`. Convention throughout: MG=red, SP=blue, RS=green, RJ=yellow.
 4. Cases-vs-vaccinations comparison for SP — vaccination numbers are a **hard-coded** list
    (`datas` / `nr_vacinas`), not from the CSV.
 5. City-level analysis (`porto_alegre`, `rio`, `sao_paulo`) and the `cities` DataFrame
@@ -61,9 +67,11 @@ order matters, and later cells depend on variables defined earlier:
 6. Generic plot helpers `plot_chart`, `plot_chart2`, `plot_simples` (filter by city +
    epidemiological-week range).
 7. Outlier/boxplot, correlation heatmap, and per-state evolution charts; an `ipywidgets`
-   dropdown that re-renders a city chart on selection.
-8. A trailing scratch section of Keras/TensorFlow toy linear-regression experiments
-   (`Y = 2X - 1`, etc.) unrelated to the COVID analysis — exploratory leftovers.
+   dropdown that re-renders a city chart on selection. This is where the main notebook ends.
+
+The unrelated Keras/TensorFlow toy linear-regression experiments (`Y = 2X - 1`, etc.) were
+moved out of the main notebook into `notebooks/experimentos_ml.ipynb` (mirrored by
+`experimentos_ml.py`), which needs `tensorflow` (commented out in `requirements.txt`).
 
 ## Conventions / gotchas
 

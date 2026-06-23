@@ -35,7 +35,8 @@ covid/
 │   └── processed/            # CSVs agregados gerados pela análise
 ├── notebooks/
 │   ├── covid_teste.ipynb     # notebook principal da análise
-│   └── covid_teste.py        # export .py do notebook (para leitura/diff)
+│   ├── covid_teste.py        # espelho .py do notebook (para leitura/diff)
+│   └── experimentos_ml.ipynb # experimentos de ML (TensorFlow), fora da análise
 ├── src/                      # (futuro) funções reaproveitáveis de carga e plot
 └── reports/
     └── figures/              # gráficos exportados para este README
